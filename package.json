@@ -1,0 +1,16 @@
+{
+  "name": "postbird-pro",
+  "version": "1.0.0",
+  "description": "Lightweight Database Studio & SQLite to Postgres Bridge with Native MCP Server",
+  "main": "src/core/index.js",
+  "bin": {
+    "postbird-pro": "src/cli/index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "license": "MIT"
+}
