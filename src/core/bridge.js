@@ -5,6 +5,11 @@
  */
 
 export class BridgeEngine {
+  static escapeIdentifier(identifier) {
+    if (typeof identifier !== "string") return '""';
+    return `"${identifier.replace(/"/g, '""')}"`;
+  }
+
   /**
    * Translates SQLite table definition to PostgreSQL DDL
    */
@@ -15,7 +20,7 @@ export class BridgeEngine {
 
     const colDefs = columns.map(col => {
       const type = BridgeEngine.mapTypeSqliteToPg(col.type, col.isAutoIncrement);
-      let def = `  "${col.name}" ${type}`;
+      let def = `  ${BridgeEngine.escapeIdentifier(col.name)} ${type}`;
       if (col.notNull) def += " NOT NULL";
       if (col.defaultValue !== undefined && col.defaultValue !== null) {
         def += ` DEFAULT ${col.defaultValue}`;
@@ -24,11 +29,11 @@ export class BridgeEngine {
     });
 
     if (primaryKeys.length > 0) {
-      const pkCols = primaryKeys.map(k => `"${k}"`).join(", ");
+      const pkCols = primaryKeys.map(k => BridgeEngine.escapeIdentifier(k)).join(", ");
       colDefs.push(`  PRIMARY KEY (${pkCols})`);
     }
 
-    return `CREATE TABLE IF NOT EXISTS "${tableName}" (\n${colDefs.join(",\n")}\n);`;
+    return `CREATE TABLE IF NOT EXISTS ${BridgeEngine.escapeIdentifier(tableName)} (\n${colDefs.join(",\n")}\n);`;
   }
 
   /**
