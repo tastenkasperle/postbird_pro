@@ -34,7 +34,7 @@ describe("Fire Team Elite Pen-Test: Postbird Pro (Gang 3 Härtung)", () => {
 
   test("Vector 3: High-concurrency query security audits", () => {
     for (let i = 0; i < 50; i++) {
-      const res = SecurityGuard.inspectQuery(`SELECT * FROM products WHERE category_id = ${i};`);
+      const res = SecurityGuard.inspectQuery("SELECT * FROM products WHERE category_id = $1;");
       assert.equal(res.safe, true);
       assert.equal(res.isReadOnly, true);
     }

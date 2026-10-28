@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { BridgeEngine, SecurityGuard } from "../src/core/index.js";
+import { handleRequest } from "../src/mcp/server.js";
 
 describe("Postbird Pro Bridge Engine", () => {
   test("translates SQLite schema to PostgreSQL DDL", () => {
@@ -70,7 +71,22 @@ describe("Postbird Pro Security Guard", () => {
       SecurityGuard.inspectQuery("DROP TABLE users;");
     }, /Destructive Query Blocked/);
 
+    assert.throws(() => {
+      SecurityGuard.inspectQuery("SELECT 1; DROP TABLE users;");
+    }, /Destructive Query Blocked/);
+
     const allowed = SecurityGuard.inspectQuery("DROP TABLE users;", true);
     assert.equal(allowed.safe, true);
+  });
+
+  test("handles MCP handshake, notifications, and ping", () => {
+    const initResp = handleRequest({ jsonrpc: "2.0", id: 1, method: "initialize" });
+    assert.equal(initResp.result.serverInfo.name, "postbird-pro");
+
+    const notifResp = handleRequest({ jsonrpc: "2.0", method: "notifications/initialized" });
+    assert.equal(notifResp, null);
+
+    const pingResp = handleRequest({ jsonrpc: "2.0", id: 2, method: "ping" });
+    assert.deepEqual(pingResp.result, {});
   });
 });

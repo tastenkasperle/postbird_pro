@@ -17,7 +17,11 @@ export class SecurityGuard {
       throw new Error("Invalid query: SQL string required.");
     }
 
-    const upper = sql.trim().toUpperCase();
+    const stripped = sql
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/--.*$/gm, " ")
+      .trim();
+    const upper = stripped.toUpperCase();
 
     // Check critical system destruction words
     for (const forbidden of SecurityGuard.FORBIDDEN_WORDS) {
@@ -26,15 +30,26 @@ export class SecurityGuard {
       }
     }
 
-    const isDropOrTruncate = upper.startsWith("DROP ") || upper.startsWith("TRUNCATE ");
-    if (isDropOrTruncate && !allowDestructive) {
+    const statements = upper
+      .split(";")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const hasDropOrTruncate = statements.some(
+      stmt => stmt.startsWith("DROP ") || stmt.startsWith("TRUNCATE ") || /\b(DROP|TRUNCATE)\s+TABLE\b/.test(stmt)
+    );
+    if (hasDropOrTruncate && !allowDestructive) {
       throw new Error("Destructive Query Blocked: Executing DROP/TRUNCATE requires explicit allowDestructive flag.");
     }
+
+    const isReadOnly =
+      statements.length > 0 &&
+      statements.every(stmt => stmt.startsWith("SELECT ") || stmt.startsWith("EXPLAIN ") || stmt.startsWith("SHOW "));
 
     return {
       safe: true,
       query: sql.trim(),
-      isReadOnly: upper.startsWith("SELECT ") || upper.startsWith("EXPLAIN ") || upper.startsWith("SHOW ")
+      isReadOnly
     };
   }
 }

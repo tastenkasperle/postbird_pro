@@ -6,6 +6,7 @@
  */
 
 import readline from "readline";
+import { fileURLToPath } from "url";
 import { BridgeEngine, SecurityGuard } from "../core/index.js";
 
 const TOOLS = [
@@ -73,10 +74,39 @@ const TOOLS = [
   }
 ];
 
-function handleRequest(req) {
+export function handleRequest(req) {
   const reqId = req.id;
   const method = req.method;
   const params = req.params || {};
+
+  if (
+    method === "notifications/initialized" ||
+    method === "initialized" ||
+    (typeof method === "string" && method.startsWith("notifications/")) ||
+    reqId === undefined
+  ) {
+    return null;
+  }
+
+  if (method === "initialize") {
+    return {
+      jsonrpc: "2.0",
+      id: reqId,
+      result: {
+        protocolVersion: "2024-11-05",
+        capabilities: { tools: {} },
+        serverInfo: { name: "postbird-pro", version: "1.0.0" }
+      }
+    };
+  }
+
+  if (method === "ping") {
+    return {
+      jsonrpc: "2.0",
+      id: reqId,
+      result: {}
+    };
+  }
 
   if (method === "tools/list") {
     return {
@@ -145,20 +175,28 @@ function handleRequest(req) {
   };
 }
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-  terminal: false
-});
+export function startMcpServer() {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: false
+  });
 
-rl.on("line", (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-  try {
-    const req = JSON.parse(trimmed);
-    const resp = handleRequest(req);
-    process.stdout.write(JSON.stringify(resp) + "\n");
-  } catch (err) {
-    process.stderr.write(`[MCP Error] ${err.message}\n`);
-  }
-});
+  rl.on("line", (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try {
+      const req = JSON.parse(trimmed);
+      const resp = handleRequest(req);
+      if (resp !== null && resp !== undefined) {
+        process.stdout.write(JSON.stringify(resp) + "\n");
+      }
+    } catch (err) {
+      process.stderr.write(`[MCP Error] ${err.message}\n`);
+    }
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  startMcpServer();
+}

@@ -46,7 +46,7 @@ export class BridgeEngine {
 
     const colDefs = columns.map(col => {
       const type = BridgeEngine.mapTypePgToSqlite(col.type);
-      let def = `  "${col.name}" ${type}`;
+      let def = `  ${BridgeEngine.escapeIdentifier(col.name)} ${type}`;
       if (col.isPrimaryKey && primaryKeys.length <= 1) {
         def += " PRIMARY KEY";
         if (col.isAutoIncrement || type === "INTEGER") {
@@ -62,11 +62,11 @@ export class BridgeEngine {
     });
 
     if (primaryKeys.length > 1) {
-      const pkCols = primaryKeys.map(k => `"${k}"`).join(", ");
+      const pkCols = primaryKeys.map(k => BridgeEngine.escapeIdentifier(k)).join(", ");
       colDefs.push(`  PRIMARY KEY (${pkCols})`);
     }
 
-    return `CREATE TABLE IF NOT EXISTS "${tableName}" (\n${colDefs.join(",\n")}\n);`;
+    return `CREATE TABLE IF NOT EXISTS ${BridgeEngine.escapeIdentifier(tableName)} (\n${colDefs.join(",\n")}\n);`;
   }
 
   static mapTypeSqliteToPg(sqliteType, isAutoIncrement = false) {
@@ -96,12 +96,12 @@ export class BridgeEngine {
   static generateInsertBatch(tableName, columns, rows, targetDialect = "postgres") {
     if (!rows || rows.length === 0) return { query: "", params: [] };
 
-    const colNames = columns.map(c => `"${c}"`).join(", ");
+    const colNames = columns.map(c => BridgeEngine.escapeIdentifier(c)).join(", ");
     const params = [];
     const valuePlaceholders = [];
 
-    rows.forEach((row, rowIndex) => {
-      const rowPlaceholders = columns.map((col, colIndex) => {
+    rows.forEach((row) => {
+      const rowPlaceholders = columns.map((col) => {
         params.push(row[col]);
         if (targetDialect === "postgres") {
           return `$${params.length}`;
@@ -112,7 +112,7 @@ export class BridgeEngine {
       valuePlaceholders.push(`(${rowPlaceholders.join(", ")})`);
     });
 
-    const query = `INSERT INTO "${tableName}" (${colNames}) VALUES ${valuePlaceholders.join(", ")};`;
+    const query = `INSERT INTO ${BridgeEngine.escapeIdentifier(tableName)} (${colNames}) VALUES ${valuePlaceholders.join(", ")};`;
     return { query, params };
   }
 }
