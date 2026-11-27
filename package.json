@@ -1,16 +1,36 @@
 {
   "name": "postbird-pro",
   "version": "1.0.0",
-  "description": "Lightweight Database Studio & SQLite to Postgres Bridge with Native MCP Server",
+  "description": "Lightweight Database Studio & Bidirectional SQLite to PostgreSQL Bridge with Native MCP Server",
   "main": "src/core/index.js",
   "bin": {
-    "postbird-pro": "src/cli/index.js"
+    "postbird-pro": "src/cli/index.js",
+    "postbird-mcp": "src/mcp/server.js"
   },
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "start": "node src/mcp/server.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tastenkasperle/postbird_pro.git"
+  },
+  "homepage": "https://github.com/tastenkasperle/postbird_pro#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "postgresql",
+    "sqlite",
+    "database",
+    "migration",
+    "ddl",
+    "sql-security",
+    "ai-agents",
+    "zero-dependency"
+  ],
+  "author": "tastenkasperle",
+  "license": "MIT",
   "dependencies": {},
-  "devDependencies": {},
-  "license": "MIT"
+  "devDependencies": {}
 }

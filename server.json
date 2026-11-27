@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "postbird-pro",
+  "version": "1.0.0",
+  "description": "Lightweight Database Studio & Bidirectional SQLite to PostgreSQL Bridge with Native MCP Server",
+  "author": {
+    "name": "Diamantenschmiede",
+    "url": "https://github.com/tastenkasperle"
+  },
+  "homepage": "https://github.com/tastenkasperle/postbird_pro",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tastenkasperle/postbird_pro.git"
+  },
+  "capabilities": {
+    "tools": true
+  },
+  "transport": {
+    "type": "stdio",
+    "command": "node",
+    "args": [
+      "src/mcp/server.js"
+    ]
+  }
+}
